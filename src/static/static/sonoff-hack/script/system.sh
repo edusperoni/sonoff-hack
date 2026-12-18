@@ -241,8 +241,6 @@ if [ $(cmp -l /mnt/mtd/ipc/app/rtspd /tmp/rtspd 2>&1 | grep -c ^) -eq 3 ]; then
 else
     rm -f /tmp/rtspd
 fi
-[ $(ps | grep '/mnt/mtd/ipc/app/rtspd' | grep -v grep | grep -c ^) -eq 0 ] && /mnt/mtd/ipc/app/rtspd &
-touch /mnt/mtd/ipc/cfg/guideRstpd
 
 if [[ $(get_config HTTPD) == "yes" ]] ; then
     mkdir -p /mnt/mmc/alarm_record
@@ -292,10 +290,7 @@ if [[ $(get_config SNAPSHOT) == "no" ]] ; then
     touch /tmp/snapshot.disabled
 fi
 
-if [[ "$RTSP_PORT" != "554" ]] ; then
-    killall rtspd
-    $START_STOP_SCRIPT rtsp start
-fi
+$START_STOP_SCRIPT rtsp start
 
 if [[ $(get_config ONVIF) == "yes" ]] ; then
     $START_STOP_SCRIPT onvif start

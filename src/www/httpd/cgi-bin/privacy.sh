@@ -30,12 +30,12 @@ init_config()
 
 start_rtsp()
 {
-    /mnt/mtd/ipc/app/rtspd >/dev/null &
+    $SONOFF_HACK_PREFIX/script/service.sh rtsp start
 }
 
 stop_rtsp()
 {
-    killall rtspd
+    $SONOFF_HACK_PREFIX/script/service.sh rtsp stop
 }
 
 start_alarmserver()

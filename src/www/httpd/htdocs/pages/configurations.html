@@ -271,6 +271,20 @@
                 <table class="u-full-width padded-table config-table">
                     <tbody>
                     <tr class="row">
+                        <td>RTSP Server</td>
+                        <td>
+                            <div class="standard-select">
+                                <select data-key="RTSP_SERVER" id="RTSP_SERVER">
+                                    <option value="hack">sonoff-hack</option>
+                                    <option value="stock">Stock (rtspd)</option>
+                                </select>
+                            </div>
+                            <span class="switch-description">
+                                sonoff-hack uses less CPU and memory and drops the clients that stop reading. Stock also supports RTSP over HTTP.
+                            </span>
+                        </td>
+                    </tr>
+                    <tr class="row">
                         <td>RTSP Port</td>
                         <td>
                             <input class="u-full-width" type="text" placeholder="" data-key="RTSP_PORT" id="RTSP_PORT"/>

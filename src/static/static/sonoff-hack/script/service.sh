@@ -41,6 +41,11 @@ init_config()
         ''|*[!0-9]*) RTSP_PORT=554 ;;
         *) RTSP_PORT=$(get_config RTSP_PORT) ;;
     esac
+    if [[ $(get_config RTSP_SERVER) == "stock" ]] || [ ! -x $SONOFF_HACK_PREFIX/bin/rtsp_server ]; then
+        RTSP_DAEMON=rtspd
+    else
+        RTSP_DAEMON=rtsp_server
+    fi
     case $(get_config HTTPD_PORT) in
         ''|*[!0-9]*) HTTPD_PORT=80 ;;
         *) HTTPD_PORT=$(get_config HTTPD_PORT) ;;
@@ -65,24 +70,58 @@ init_config()
     fi
 }
 
+start_rtsp_server()
+{
+    local USERS U
+    # Same accounts as rtspd. Without any, rtsp_server would accept everyone.
+    USERS=$($SONOFF_HACK_PREFIX/bin/sqlite3 /mnt/mtd/db/ipcsys.db <<SQL
+.timeout 3000
+select C_UserName || ':' || C_PassWord from t_user;
+SQL
+)
+    [ -z "$USERS" ] && return 1
+
+    set -- -p $RTSP_PORT
+    while IFS= read -r U; do
+        [ -n "$U" ] && set -- "$@" -u "$U"
+    done <<EOF
+$USERS
+EOF
+    $SONOFF_HACK_PREFIX/bin/rtsp_server "$@" > /dev/null 2>&1 &
+}
+
 start_rtsp()
 {
-    if [[ "$RTSP_PORT" != "554" ]] ; then
+    rm -f /tmp/rtsp.disabled
+    if [ "$RTSP_DAEMON" == "rtsp_server" ]; then
+        killall rtspd 2> /dev/null
+        # colink.sh starts rtspd when this file exists
+        rm -f /mnt/mtd/ipc/cfg/guideRstpd
+        start_rtsp_server
+        return
+    fi
+
+    killall rtsp_server 2> /dev/null
+    if [[ "$RTSP_PORT" != "554" ]] && ! grep -q ' /mnt/mtd/ipc/app/av.xml ' /proc/mounts; then
+        # rtspd reads the port only when it starts
+        killall rtspd 2> /dev/null && sleep 1
         mkdir -p /mnt/mmc/var/av/xml
         cp -r /mnt/mtd/ipc/app/av.xml /mnt/mmc/var/av/xml
         sed -i "s/<VALUE>554<\/VALUE>/<VALUE>$RTSP_PORT<\/VALUE>/g" /mnt/mmc/var/av/xml/av.xml
         mount -o bind,rw /mnt/mmc/var/av/xml/av.xml /mnt/mtd/ipc/app/av.xml
     fi
-    rm -f /tmp/rtsp.disabled
-    /mnt/mtd/ipc/app/rtspd >/dev/null &
+    touch /mnt/mtd/ipc/cfg/guideRstpd
+    if [ $(ps | grep '/mnt/mtd/ipc/app/rtspd' | grep -v grep | grep -c ^) -eq 0 ]; then
+        /mnt/mtd/ipc/app/rtspd > /dev/null &
+    fi
 }
 
 stop_rtsp()
 {
     # Keep the watchdog from starting it again
     touch /tmp/rtsp.disabled
-    killall rtspd
-    if [[ "$RTSP_PORT" != "554" ]] ; then
+    killall rtspd rtsp_server 2> /dev/null
+    if grep -q ' /mnt/mtd/ipc/app/av.xml ' /proc/mounts; then
         umount /mnt/mtd/ipc/app/av.xml
     fi
 }
@@ -315,7 +354,7 @@ elif [ "$ACTION" == "stop" ] ; then
     fi
 elif [ "$ACTION" == "status" ] ; then
     if [ "$NAME" == "rtsp" ]; then
-        RES=$(ps_program rtspd)
+        RES=$(ps_program $RTSP_DAEMON)
     elif [ "$NAME" == "onvif" ]; then
         RES=$(ps_program onvif_simple_server)
     elif [ "$NAME" == "wsdd" ]; then
