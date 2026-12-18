@@ -1,0 +1,4 @@
+# Ignore the install dir
+_install/
+rtsp_server/rtsp_server
+rtsp_server/*.o
