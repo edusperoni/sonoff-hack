@@ -29,6 +29,8 @@ APP.configurations = (function($) {
                         $('input[type="text"][data-key="' + key + '"]').prop('value', state);
                     else if (key == "PASSWORD" || key == "SSH_PASSWORD")
                         $('input[type="password"][data-key="' + key + '"]').prop('value', state);
+                    else if (key == "RTSP_SERVER")
+                        $('select[data-key="' + key + '"]').prop('value', state);
                     else if (key == "CRONTAB")
                         $('textarea#' + key).prop('value', state);
                     else
@@ -65,6 +67,7 @@ APP.configurations = (function($) {
         configs["TIMEZONE"] = $('input[type="text"][data-key="TIMEZONE"]').prop('value');
         configs["NTP_SERVER"] = $('input[type="text"][data-key="NTP_SERVER"]').prop('value');
         configs["RTSP_PORT"] = $('input[type="text"][data-key="RTSP_PORT"]').prop('value');
+        configs["RTSP_SERVER"] = $('select[data-key="RTSP_SERVER"]').prop('value');
         configs["HTTPD_PORT"] = $('input[type="text"][data-key="HTTPD_PORT"]').prop('value');
         configs["USERNAME"] = $('input[type="text"][data-key="USERNAME"]').prop('value');
         configs["PASSWORD"] = $('input[type="password"][data-key="PASSWORD"]').prop('value');

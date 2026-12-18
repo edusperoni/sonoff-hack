@@ -46,7 +46,7 @@
 #include "ring.h"
 
 #define MAX_CLIENTS     8
-#define MAX_USERS       4
+#define MAX_USERS       16
 #define IN_SIZE         2048
 #define OUT_SIZE        6144
 #define RTP_PAYLOAD     1400
